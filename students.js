@@ -401,7 +401,7 @@ window.MESS_STUDENTS = {
       "Bliss"
     ]),
 
-    makeRoom("S4", "314", [
+    makeRoom("S4", "134", [
       "Aiswarya G",
       "Ameesha KG",
       "Lekshmi Hari"
