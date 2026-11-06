@@ -1,0 +1,573 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142b43">
+
+  <title>MESS EASY | Hostel Mess Preference System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <!-- Existing project files -->
+  <script src="students.js"></script>
+  <script src="supabase.js"></script>
+
+  <script defer src="reports.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+  <!-- HEADER -->
+
+  <header class="topbar">
+
+    <a class="brand" href="#" aria-label="MESS EASY home">
+
+      <span class="brand-mark" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+
+      <span>
+        <strong>MESS EASY</strong>
+        <small>HOSTEL MESS PREFERENCE SYSTEM</small>
+      </span>
+
+    </a>
+
+    <div class="topbar-right">
+
+      <span class="live-pill">
+        <i></i>
+        Daily preferences
+      </span>
+
+      <button
+        id="clearAllBtn"
+        class="button button-danger button-small"
+        type="button"
+      >
+        Clear All Submissions <span aria-hidden="true">↗</span>
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <main>
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+      <div class="hero-copy">
+
+        <p class="eyebrow">
+          <span class="eyebrow-line"></span>
+          NSS COLLEGE OF ENGINEERING
+        </p>
+
+        <h1>
+          Good food starts<br>
+          <em>with a simple choice.</em>
+        </h1>
+
+        <p class="hero-description">
+          Choose your daily mess preference in a few taps.
+          Every submission helps the mess team plan better
+          and reduce food waste.
+        </p>
+
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+
+        <div class="plate">
+          <div class="plate-inner">
+            <span class="leaf leaf-one"></span>
+            <span class="leaf leaf-two"></span>
+            <span class="tomato"></span>
+            <span class="grain grain-one"></span>
+            <span class="grain grain-two"></span>
+            <span class="grain grain-three"></span>
+          </div>
+        </div>
+
+        <span class="art-spark spark-one">✦</span>
+        <span class="art-spark spark-two">✳</span>
+
+      </div>
+
+    </section>
+
+
+    <!-- STUDENT SELECTION -->
+
+    <section class="selection-panel panel">
+
+      <div class="section-heading">
+
+        <div>
+          <p class="eyebrow">01 / YOUR DETAILS</p>
+          <h2>Let’s get started</h2>
+        </div>
+
+        <span class="step-chip">Step 1 of 2</span>
+
+      </div>
+
+      <div class="selection-grid">
+
+        <div class="field-group">
+
+          <label for="preferenceDate">Preference date</label>
+
+          <input id="preferenceDate" type="date">
+
+          <small id="dayLabel" class="field-hint">
+            Choose a date to see the menu.
+          </small>
+
+        </div>
+
+
+        <div class="field-group">
+
+          <label>Academic year</label>
+
+          <div id="yearOptions" class="year-options">
+
+            <button
+              class="year-option"
+              type="button"
+              data-year="Second Year"
+            >
+              <span class="year-number">02</span>
+              <span>Second Year</span>
+              <span class="year-check">✓</span>
+            </button>
+
+            <button
+              class="year-option"
+              type="button"
+              data-year="Third Year"
+            >
+              <span class="year-number">03</span>
+              <span>Third Year</span>
+              <span class="year-check">✓</span>
+            </button>
+
+            <button
+              class="year-option"
+              type="button"
+              data-year="Fourth Year"
+            >
+              <span class="year-number">04</span>
+              <span>Fourth Year</span>
+              <span class="year-check">✓</span>
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div class="field-group">
+
+          <label for="roomSelect">Hostel room</label>
+
+          <select id="roomSelect" disabled>
+            <option value="">Select an academic year first</option>
+          </select>
+
+          <small class="field-hint">
+            Students in the selected room will appear below.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- DAILY MENU -->
+
+    <section class="preference-section">
+
+      <div class="section-heading preference-heading">
+
+        <div>
+
+          <p class="eyebrow">02 / DAILY MENU</p>
+
+          <h2>Your food preference</h2>
+
+          <p id="menuDescription" class="muted">
+            Select your academic year and room to continue.
+          </p>
+
+        </div>
+
+        <div class="day-badge">
+          <span class="day-dot"></span>
+          <span id="dayBadgeText">Choose a date</span>
+        </div>
+
+      </div>
+
+
+      <div id="menuBanner" class="menu-banner hidden"></div>
+
+
+      <div id="studentsContainer" class="students-list">
+
+        <div class="empty-state">
+
+          <div class="empty-icon">↗</div>
+
+          <h3>Your room, your choices</h3>
+
+          <p>
+            Select an academic year and room to load student preference forms.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- DAILY REPORTS -->
+
+    <section id="reportsSection" class="reports-section panel">
+
+      <div class="section-heading reports-heading">
+
+        <div>
+
+          <p class="eyebrow">MESS SECRETARY</p>
+
+          <h2>Daily reports</h2>
+
+          <p class="muted">
+            Three separate Excel files, one for each academic year.
+          </p>
+
+        </div>
+
+        <div class="report-date-control">
+
+          <label for="reportDate">Report date</label>
+
+          <input id="reportDate" type="date">
+
+        </div>
+
+      </div>
+
+
+      <div id="reportSummary" class="report-summary-grid">
+
+        <div class="summary-skeleton"></div>
+        <div class="summary-skeleton"></div>
+        <div class="summary-skeleton"></div>
+
+      </div>
+
+
+      <div class="report-actions">
+
+        <button
+          id="downloadAllBtn"
+          class="button button-primary"
+          type="button"
+        >
+          <span>↓</span>
+          Download all three reports (.zip)
+        </button>
+
+        <p>
+          Each workbook includes student preferences, food totals,
+          and submission status.
+        </p>
+
+      </div>
+
+
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+
+    <span>Made for smarter mess planning</span>
+
+    <strong>Powered by LH NSSCE</strong>
+
+  </footer>
+
+</div>
+
+
+<!-- TOAST -->
+
+<div
+  id="toastRegion"
+  class="toast-region"
+  aria-live="polite"
+></div>
+
+
+<!-- CLEAR ALL DIALOG -->
+
+<dialog id="clearDialog" class="modal">
+
+  <form method="dialog" class="modal-close-form">
+
+    <button
+      class="modal-close"
+      aria-label="Close"
+      value="cancel"
+    >
+      ×
+    </button>
+
+  </form>
+
+  <div class="modal-icon danger-icon">!</div>
+
+  <p class="eyebrow">RESTRICTED ACTION</p>
+
+  <h2>Clear all submissions</h2>
+
+  <p class="modal-copy">
+    Enter the current weekly password to continue.
+    The password is checked securely by the backend.
+  </p>
+
+  <div class="field-group modal-field">
+
+    <label for="clearPassword">
+      Current weekly password
+    </label>
+
+    <input
+      id="clearPassword"
+      type="password"
+      autocomplete="current-password"
+      placeholder="Enter password"
+    >
+
+  </div>
+
+  <p
+    id="passwordStatus"
+    class="password-status"
+  >
+    Checking password status…
+  </p>
+
+  <p
+    id="clearError"
+    class="form-error hidden"
+  ></p>
+
+  <div class="modal-actions">
+
+    <button
+      id="cancelClearBtn"
+      class="button button-quiet"
+      type="button"
+    >
+      Cancel
+    </button>
+
+    <button
+      id="verifyClearBtn"
+      class="button button-danger"
+      type="button"
+    >
+      Verify password
+    </button>
+
+  </div>
+
+</dialog>
+
+
+<!-- FINAL CLEAR CONFIRMATION -->
+
+<dialog id="confirmClearDialog" class="modal">
+
+  <div class="modal-icon danger-icon">!</div>
+
+  <p class="eyebrow">FINAL CONFIRMATION</p>
+
+  <h2>Clear every submission?</h2>
+
+  <p class="modal-copy">
+    This permanently deletes all saved food preference submissions
+    across Second, Third, and Fourth Year for every date.
+
+    The roster, database schema, password settings, and audit logs
+    will remain intact.
+
+    This action may not be reversible.
+  </p>
+
+  <div class="confirm-check">
+
+    <input
+      id="confirmClearCheck"
+      type="checkbox"
+    >
+
+    <label for="confirmClearCheck">
+      I understand that all preference submissions will be deleted.
+    </label>
+
+  </div>
+
+  <p
+    id="confirmClearError"
+    class="form-error hidden"
+  ></p>
+
+  <div class="modal-actions">
+
+    <button
+      id="cancelConfirmClearBtn"
+      class="button button-quiet"
+      type="button"
+    >
+      Cancel
+    </button>
+
+    <button
+      id="confirmClearBtn"
+      class="button button-danger"
+      type="button"
+      disabled
+    >
+      Confirm clear all
+    </button>
+
+  </div>
+
+</dialog>
+
+
+<!-- RENEW PASSWORD DIALOG -->
+
+<dialog id="renewDialog" class="modal">
+
+  <form method="dialog" class="modal-close-form">
+
+    <button
+      class="modal-close"
+      aria-label="Close"
+      value="cancel"
+    >
+      ×
+    </button>
+
+  </form>
+
+  <div class="modal-icon gold-icon">↻</div>
+
+  <p class="eyebrow">ADMINISTRATOR ONLY</p>
+
+  <h2>Renew weekly password</h2>
+
+  <p class="modal-copy">
+    Password renewal requires the administrator renewal secret
+    configured on the backend. The new password will be valid for seven days.
+  </p>
+
+  <div class="field-group modal-field">
+
+    <label for="renewalSecret">
+      Administrator renewal secret
+    </label>
+
+    <input
+      id="renewalSecret"
+      type="password"
+      autocomplete="off"
+    >
+
+  </div>
+
+  <div class="field-group modal-field">
+
+    <label for="newClearPassword">
+      New weekly password
+    </label>
+
+    <input
+      id="newClearPassword"
+      type="password"
+      autocomplete="new-password"
+      minlength="12"
+      placeholder="At least 12 characters"
+    >
+
+  </div>
+
+  <p
+    id="renewError"
+    class="form-error hidden"
+  ></p>
+
+  <div class="modal-actions">
+
+    <button
+      id="cancelRenewBtn"
+      class="button button-quiet"
+      type="button"
+    >
+      Cancel
+    </button>
+
+    <button
+      id="submitRenewBtn"
+      class="button button-primary"
+      type="button"
+    >
+      Renew password
+    </button>
+
+  </div>
+
+</dialog>
+
+</body>
+</html>
